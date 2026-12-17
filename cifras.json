@@ -1,0 +1,23 @@
+{
+  "zonas": 12,
+  "pares": 132,
+  "mejoras_totales": 122,
+  "mejoras_por_ronda": [
+    17,
+    15,
+    2,
+    4,
+    6,
+    9,
+    30,
+    6,
+    16,
+    1,
+    9,
+    7
+  ],
+  "distancia_mayor_km": 17.63426,
+  "par_mayor": "Santa María → Norte",
+  "media_final_km": 7.611172803030303,
+  "media_vial_km": 6.050112500000001
+}
