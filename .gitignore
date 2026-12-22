@@ -1,2 +1,11 @@
 __pycache__/
 *.pyc
+SPEC.md
+audio/
+frame-*.png
+*-sin-musica.mp4
+segmento-*.mp4
+assets/eventos.wav
+assets/musica-ace-step.wav
+graphify-out/
+render-v200.log

@@ -1,23 +1,20 @@
 {
-  "zonas": 12,
-  "pares": 132,
-  "mejoras_totales": 122,
-  "mejoras_por_ronda": [
-    17,
-    15,
-    2,
-    4,
-    6,
-    9,
-    30,
-    6,
-    16,
-    1,
-    9,
-    7
-  ],
-  "distancia_mayor_km": 17.63426,
-  "par_mayor": "Santa María → Norte",
-  "media_final_km": 7.611172803030303,
-  "media_vial_km": 6.050112500000001
+  "zona": "centro de Morelia, radio 1 100 m desde la Catedral",
+  "cruces": 1019,
+  "tramos": 1354,
+  "pares": 1037342,
+  "pares_directos": 1845,
+  "pares_resueltos": 996067,
+  "resueltos_pct": 96.02108080073882,
+  "mejoras_totales": 3805220,
+  "media_km": 1.411256606501345,
+  "mayor_km": 3.32828,
+  "comparaciones_floyd": 1058089859,
+  "calles_dijkstra_repetido": 1819078,
+  "cociente_trabajo": 581.662720894871,
+  "verificacion": {
+    "origenes": 25,
+    "comparados": 25450,
+    "errores": 0
+  }
 }

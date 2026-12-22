@@ -1,4 +1,4 @@
-"""Tests de floyd-warshall: matriz final completa y con desigualdad triangular.
+"""Tests de floyd-warshall v2: tabla completa, verificada contra Dijkstra.
 
 Se corren con ``python3 -m pytest test_modelo.py`` o directamente con
 ``python3 test_modelo.py`` (sin pytest) desde esta carpeta.
@@ -7,8 +7,10 @@ Se corren con ``python3 -m pytest test_modelo.py`` o directamente con
 import sys
 from pathlib import Path
 
+import numpy as np
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from modelo import medir
+from modelo import cifras, medir, reconstruir_ruta
 
 _MEDICION = None
 
@@ -20,31 +22,57 @@ def medicion():
         _MEDICION = medir()
     return _MEDICION
 
-def test_matriz_completa():
-    """Tras Floyd-Warshall todo par de zonas tiene distancia finita."""
+
+def test_tabla_empieza_casi_vacia_y_se_llena():
+    """Directos pocos, resueltos casi todos, mejoras positivas."""
+    datos = cifras(medicion())
+    assert datos["pares_directos"] < datos["pares"] // 100
+    assert datos["pares_resueltos"] > 0.95 * datos["pares"]
+    assert datos["mejoras_totales"] > datos["pares"]
+
+
+def test_diagonal_cero_y_solo_mejora():
+    """La diagonal es 0 y ninguna casilla empeora respecto al inicio."""
     m = medicion()
-    for fila in m["final"]:
-        assert all(v < float("inf") for v in fila)
+    assert np.all(np.diag(m["final"]) == 0.0)
+    finitas = np.isfinite(m["inicial"])
+    assert np.all(m["final"][finitas] <= m["inicial"][finitas] + 1e-9)
 
 
-def test_desigualdad_triangular():
-    """La matriz final cumple d[i][j] ≤ d[i][k] + d[k][j] para todo k."""
+def test_desigualdad_triangular_muestra():
+    """d[i][j] ≤ d[i][k] + d[k][j] en una muestra determinista de ternas."""
+    d = medicion()["final"]
+    n = len(d)
+    for i in range(0, n, 37):
+        for j in range(0, n, 41):
+            for k in range(0, n, 43):
+                if np.isfinite(d[i, k]) and np.isfinite(d[k, j]):
+                    assert d[i, j] <= d[i, k] + d[k, j] + 1e-6
+
+
+def test_verificado_contra_dijkstra():
+    """La muestra contra Dijkstra no da errores."""
+    verificacion = medicion()["verificacion"]
+    assert verificacion["errores"] == 0
+    assert verificacion["comparados"] > 20000
+
+
+def test_ruta_maxima_suma_su_distancia():
+    """La ruta reconstruida del par mayor suma su distancia de tabla."""
     m = medicion()
-    d, n = m["final"], len(m["final"])
-    for i in range(n):
-        for j in range(n):
-            for k in range(n):
-                assert d[i][j] <= d[i][k] + d[k][j] + 1e-6
+    ruta = m["par_maximo"]["ruta"]
+    assert len(ruta) >= 2
+    suma = sum(m["inicial"][a, b] for a, b in zip(ruta, ruta[1:]))
+    assert abs(suma - m["par_maximo"]["distancia_m"]) < 1e-6
+    assert reconstruir_ruta(m["siguiente"], ruta[0], ruta[-1]) == ruta
 
 
-def test_no_mejor_que_vial_directa():
-    """Pasar por zonas no supera a la ruta vial óptima directa."""
-    m = medicion()
-    n = len(m["final"])
-    for i in range(n):
-        for j in range(n):
-            assert m["final"][i][j] >= m["vial"][i][j] - 1e-6
-    assert sum(m["mejoras_por_ronda"]) > 0
+def test_trabajo_floyd_mayor_que_dijkstra_repetido():
+    """En calles dispersas, N³ comparaciones superan a Dijkstra repetido."""
+    datos = cifras(medicion())
+    assert datos["comparaciones_floyd"] > datos["calles_dijkstra_repetido"]
+    assert datos["cociente_trabajo"] > 100
+
 
 if __name__ == "__main__":
     for nombre, funcion in sorted(globals().items()):
